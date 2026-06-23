@@ -71,6 +71,22 @@ node ws-lab.js client ws://<server-ip>:9931 [clientPingSec]
 
 按 `Ctrl-C` 退出时会打印一次「最终」汇总。
 
+#### 绕过 CDN：直连源站 IP（wss）
+
+如果 server 的域名挂在 Cloudflare 等 CDN 后面，CDN 会对 WebSocket 施加自己的**空闲超时**（Cloudflare 约 100 秒），把空闲长连接掐断——这会污染"客户端网络是否稳定"的测量。绕过办法：**用源站 IP 直连**，并通过环境变量补上 TLS SNI 和 Host：
+
+```bash
+WSLAB_SNI=wstest.example.com WSLAB_INSECURE=1 \
+  node ws-lab.js client wss://<源站IP>:443 0
+```
+
+| 环境变量 | 作用 |
+|----------|------|
+| `WSLAB_SNI` | TLS SNI + HTTP `Host` 头都设成该域名：证书匹配 + 反代（Nginx）按 `server_name` 正确路由 |
+| `WSLAB_INSECURE=1` | 跳过证书校验（因为 URL 用的是 IP，诊断场景可接受） |
+
+这样连接直达源站、不经 CDN，又是 TLS（对本机的代理/TUN 透明，不会被改写明文 WS 的握手）。
+
 ## 推荐实验流程
 
 ### 1）跨机对比（定位"是哪台机器"）

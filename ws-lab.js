@@ -67,9 +67,18 @@ if (mode === 'client') {
     console.log(`${ts()} [汇总${tag ? ' ' + tag : ''}] 运行 ${hrs().toFixed(2)}h | 断开 ${drops} 次 | 频率 ${(drops / Math.max(hrs(), 1e-9)).toFixed(2)}/h | 平均存活 ${avg}s | 关闭码 ${dist}`);
   };
 
+  // 直连 IP 的 wss 场景：用 WSLAB_SNI 指定 SNI/证书校验用的域名，
+  // WSLAB_INSECURE=1 跳过证书校验（诊断用，绕过 CDN 时常配合 IP 使用）。
+  const wsOpts = {};
+  if (process.env.WSLAB_SNI) {            // SNI + Host 都设成域名：TLS 证书匹配 + Nginx 按 server_name 正确路由
+    wsOpts.servername = process.env.WSLAB_SNI;
+    wsOpts.headers = { Host: process.env.WSLAB_SNI };
+  }
+  if (process.env.WSLAB_INSECURE === '1') wsOpts.rejectUnauthorized = false;
+
   function connect() {
     attempts++;
-    const sock = new WS(url);
+    const sock = new WS(url, wsOpts);
     let pingTimer;
     sock.on('open', () => {
       connectAt = Date.now();
