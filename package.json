@@ -1,0 +1,29 @@
+{
+  "name": "ws-longconn-lab",
+  "version": "1.0.0",
+  "description": "WebSocket 长连接稳定性探针：诊断空闲长连接被中途异常掐断（close code 1006），跨机横向对比。",
+  "bin": {
+    "ws-lab": "ws-lab.js"
+  },
+  "scripts": {
+    "server": "node ws-lab.js server 9931 0",
+    "client": "node ws-lab.js client"
+  },
+  "keywords": [
+    "websocket",
+    "long-connection",
+    "keepalive",
+    "1006",
+    "nat-timeout",
+    "diagnostics",
+    "feishu",
+    "lark"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
